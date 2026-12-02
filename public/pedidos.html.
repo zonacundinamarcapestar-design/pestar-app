@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>PESTAR · Cotiza y pide</title>
+<style>
+:root{--v:#1f6b2e;--vo:#14491f;--vc:#e8f2ea;--oro:#a86a12;--oroc:#fdf3e1;--tx:#1d2420;--mu:#66706a;--ln:#dfe5e0;--bg:#f4f6f3;--rojo:#b42318;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.hide{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mu)}
+.sm{font-size:13px}
+
+/* ---------- botones / campos ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;border:0;font-weight:700;font-size:16px;text-decoration:none}
+.btn-p{background:var(--v);color:#fff}
+.btn-p:active{background:var(--vo)}
+.btn-p:disabled{opacity:.45;cursor:default}
+.btn-s{background:#fff;color:var(--v);border:1px solid var(--ln)}
+.btn-x{background:transparent;border:0;color:var(--mu);padding:8px 10px;font-weight:600;font-size:14px;width:auto}
+label.l{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+.inp{width:100%;padding:13px 14px;border:1px solid var(--ln);border-radius:12px;background:#fff;font-size:16px}
+.inp:focus{outline:2px solid var(--v);outline-offset:-1px;border-color:transparent}
+textarea.inp{resize:vertical;min-height:64px}
+.err{color:var(--rojo);font-size:14px;min-height:20px;margin:10px 0 0}
+
+/* ---------- pantalla ingreso ---------- */
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 22px;max-width:420px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--v);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.marca b{font-size:24px;letter-spacing:.06em;color:var(--v)}
+.login h1{font-size:26px;line-height:1.2;margin:28px 0 6px}
+.login p.muted{margin:0 0 22px}
+.sep{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13px;margin:22px 0 14px}
+.sep:before,.sep:after{content:"";flex:1;height:1px;background:var(--ln)}
+.demo{background:var(--oroc);color:#6b4510;font-size:13px;border-radius:10px;padding:10px 12px;margin-top:22px;line-height:1.45}
+
+/* ---------- sedes ---------- */
+.sedes{display:grid;gap:10px;margin-top:8px}
+.sede{display:block;text-align:left;width:100%;background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:16px}
+.sede b{display:block;font-size:16px}
+.sede:active{border-color:var(--v)}
+
+/* ---------- encabezado ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:10px;border-bottom:1px solid transparent}
+.top.sombra{border-bottom-color:var(--ln)}
+.top-row{display:flex;align-items:center;gap:10px}
+.top-row .logo{width:36px;height:36px;font-size:16px;border-radius:10px;flex:none}
+.cli{flex:1;min-width:0}
+.cli b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli button{background:none;border:0;padding:0;color:var(--v);font-size:13px;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--ln);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--v);text-decoration:none;white-space:nowrap}
+.buscar{margin:12px 0 10px;position:relative}
+.buscar input{padding-left:40px}
+.buscar svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--ln);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:var(--mu)}
+.chip.on{background:var(--v);border-color:var(--v);color:#fff}
+
+/* ---------- lista productos ---------- */
+.lista{display:grid;gap:10px;padding:6px 0 130px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:center}
+.card.sel{border-color:var(--v);box-shadow:0 0 0 1px var(--v) inset}
+.info{flex:1;min-width:0}
+.nom{font-weight:700;font-size:15px;line-height:1.25}
+.meta{color:var(--mu);font-size:13px;margin-top:2px}
+.precio{font-weight:700;margin-top:6px;font-size:15px}
+.precio span{color:var(--mu);font-weight:500;font-size:12px}
+.bon{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.bon:empty{display:none}
+.b-on{background:var(--oroc);color:var(--oro);font-weight:800;font-size:12px;border-radius:999px;padding:3px 9px}
+.b-nx{color:var(--oro);font-size:12px;font-weight:600;padding:3px 0}
+.b-no{color:var(--mu);font-size:12px}
+.qty{display:flex;align-items:center;background:var(--bg);border-radius:12px;flex:none}
+.qty button{width:38px;height:42px;border:0;background:transparent;font-size:22px;font-weight:600;color:var(--v)}
+.qty input{width:48px;height:42px;border:0;background:transparent;text-align:center;font-weight:800;font-size:16px;padding:0}
+.qty input:focus{outline:none;background:#fff;border-radius:8px}
+.vacio{text-align:center;color:var(--mu);padding:40px 10px}
+
+/* ---------- barra inferior ---------- */
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.barra .btn{max-width:728px;margin:0 auto;justify-content:space-between;padding:14px 18px;box-shadow:0 6px 20px rgba(20,73,31,.25)}
+.barra small{display:block;font-weight:500;opacity:.85;font-size:12px;text-align:left}
+
+/* ---------- paneles ---------- */
+.panel{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.panel-h{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 8px 8px;z-index:2}
+.panel-h h2{flex:1;font-size:19px;margin:0}
+.lin{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;margin-bottom:8px}
+.lin-a{display:flex;gap:10px;align-items:flex-start}
+.lin-a .info{flex:1}
+.lin-b{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;background:var(--bg);border-radius:10px;padding:10px}
+.grid span{display:block;font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.grid b{font-size:14px}
+.grid .d b{color:var(--v)}
+.rec{background:var(--oroc);color:#6b4510;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px;line-height:1.4}
+.rec button{border:0;background:var(--oro);color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;margin-left:4px}
+.tot .d{color:var(--v);font-weight:800;font-size:19px}
+.quitar{border:0;background:none;color:var(--rojo);font-size:13px;font-weight:600;padding:4px}
+.tot{background:#fff;border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin:14px 0}
+.tot div{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.tot .g{font-size:19px;font-weight:800;border-top:1px solid var(--ln);margin-top:6px;padding-top:10px}
+.tot .o{color:var(--oro);font-weight:700}
+.acc{display:grid;gap:10px;margin:18px 0 40px}
+.acc-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,25,18,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal-c{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.modal-c{border-radius:20px}}
+.modal-c h3{margin:0 0 6px;font-size:19px}
+table.esc{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+table.esc th{text-align:left;font-size:12px;color:var(--mu);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--ln)}
+table.esc td{padding:9px 4px;border-bottom:1px solid var(--ln)}
+table.esc td.o{color:var(--oro);font-weight:800}
+.tag{display:inline-block;background:var(--vc);color:var(--v);font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px}
+
+/* ---------- éxito ---------- */
+.ok{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 22px;max-width:440px;margin:0 auto}
+.ok .ic{width:72px;height:72px;border-radius:50%;background:var(--vc);display:grid;place-items:center;margin-bottom:18px}
+.ok h1{margin:0 0 6px;font-size:24px}
+.ok .num{font-size:30px;font-weight:800;color:var(--v);margin:12px 0}
+.ok .btn{margin-top:10px}
+
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:g .7s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.cargando{min-height:100vh;display:grid;place-items:center;color:var(--mu)}
+.envio{max-width:728px;margin:0 auto 8px;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600}
+.envio .bar{height:6px;background:var(--bg);border-radius:99px;margin-top:6px;overflow:hidden}
+.envio .bar i{display:block;height:100%;background:var(--oro);border-radius:99px;transition:width .3s}
+.envio.gratis{background:var(--vc);border-color:var(--vc);color:var(--v)}
+.envio.gratis .bar{display:none}
+.tagn{display:inline-block;background:var(--oroc);color:var(--oro);font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;margin-left:6px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:80;max-width:90vw}
+
+/* ---------- impresión (cotización PDF) ---------- */
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-family:Arial,sans-serif;color:#000;padding:10px}
+  #print h1{color:#1f6b2e;margin:0}
+  #print table{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px}
+  #print th{background:#1f6b2e;color:#fff;padding:6px;text-align:left}
+  #print td{padding:6px;border-bottom:1px solid #ddd}
+  #print .d{color:#1f6b2e;font-weight:bold}
+  #print .r{text-align:right}
+}
+</style>
+</head>
+<body>
+
+<div id="v-carga" class="cargando">Cargando…</div>
+
+<!-- 1. INGRESO -->
+<section id="v-login" class="login hide">
+  <div class="marca"><div class="logo">P</div><b>PESTAR</b></div>
+  <h1>Arma tu cotización y haz tu pedido</h1>
+  <p class="muted">Precios y bonificaciones actualizados. Ajusta cantidades las veces que quieras.</p>
+  <label class="l" for="nit">NIT de tu establecimiento</label>
+  <input id="nit" class="inp" inputmode="numeric" autocomplete="off" placeholder="Ej. 900123456">
+  <p id="login-err" class="err"></p>
+  <button id="btn-ingresar" class="btn btn-p">Ingresar</button>
+  <button id="btn-nuevo" class="btn btn-x hide" style="margin:12px auto 0;color:var(--v)" onclick="abrirNuevo()">¿No estás registrado? <u>Pide como cliente nuevo</u></button>
+  <div class="sep cap-link">o</div>
+  <a class="btn btn-s cap-link" target="_blank" rel="noopener">📚 Productos y capacitación</a>
+  <div id="demo-msg" class="demo hide"><b>Boceto en modo demostración.</b> Prueba con el NIT <b>900123456</b> (cliente general, 1 sede) o <b>800555111</b> (cliente especial, 2 sedes). Precios y productos de ejemplo.</div>
+</section>
+
+<!-- 1b. CLIENTE NUEVO -->
+<section id="v-nuevo" class="login hide">
+  <div class="marca"><div class="logo">P</div><b>PESTAR</b></div>
+  <h1>Cliente nuevo</h1>
+  <p class="muted">Déjanos los datos de tu establecimiento para cotizar y hacer tu pedido. Tu asesor PESTAR te contactará para completar tu registro.</p>
+  <label class="l" for="n-nit">NIT o cédula *</label>
+  <input id="n-nit" class="inp" inputmode="numeric" autocomplete="off" placeholder="Ej. 900123456">
+  <label class="l" for="n-nom">Nombre o razón social del negocio *</label>
+  <input id="n-nom" class="inp" autocomplete="organization" placeholder="Ej. Agroveterinaria La Esperanza">
+  <label class="l" for="n-tel">Teléfono / celular *</label>
+  <input id="n-tel" class="inp" inputmode="tel" autocomplete="tel" placeholder="300 000 0000">
+  <label class="l" for="n-ciu">Ciudad o municipio *</label>
+  <input id="n-ciu" class="inp" placeholder="Ej. Chía">
+  <label class="l" for="n-dir">Dirección de entrega *</label>
+  <input id="n-dir" class="inp" autocomplete="street-address" placeholder="Calle, carrera, vereda…">
+  <label class="l" for="n-cor">Correo (opcional)</label>
+  <input id="n-cor" class="inp" type="email" autocomplete="email" placeholder="para enviarte copia del pedido">
+  <p id="nuevo-err" class="err"></p>
+  <button id="btn-nuevo-ok" class="btn btn-p" onclick="continuarNuevo()">Continuar</button>
+  <button class="btn btn-x" style="margin:14px auto 0" onclick="vista('v-login')">← Ya estoy registrado</button>
+</section>
+
+<!-- 2. SEDE -->
+<section id="v-sede" class="login hide">
+  <div class="marca"><div class="logo">P</div><b>PESTAR</b></div>
+  <h1 id="sede-hola">Hola</h1>
+  <p class="muted">¿Para cuál sede es este pedido?</p>
+  <div id="sedes" class="sedes"></div>
+  <button class="btn btn-x" style="margin-top:18px" onclick="salir()">← Cambiar NIT</button>
+</section>
+
+<!-- 3. CATÁLOGO -->
+<section id="v-cat" class="hide">
+  <div class="top" id="top">
+    <div class="wrap">
+      <div class="top-row">
+        <div class="logo">P</div>
+        <div class="cli"><b id="cli-nom"></b><button onclick="cambiarSede()" id="cli-sede"></button></div>
+        <a class="pill cap-link" target="_blank" rel="noopener">📚 Capacitación</a>
+      </div>
+      <div class="buscar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" class="inp" type="search" placeholder="Buscar producto" autocomplete="off">
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 4px">
+      <span class="sm muted" id="conteo"></span>
+      <button class="btn-x sm" style="color:var(--oro)" onclick="verEscalas()">🎁 Ver escalas de bonificación</button>
+    </div>
+    <div class="lista" id="lista"></div>
+  </div>
+  <div class="barra hide" id="barra">
+    <div class="envio" id="envio-barra"></div>
+    <button class="btn btn-p" onclick="abrirCot()">
+      <span><span id="barra-1"></span><small id="barra-2"></small></span>
+      <span style="white-space:nowrap">Ver cotización</span>
+    </button>
+  </div>
+</section>
+
+<!-- 4. COTIZACIÓN -->
+<section id="v-cot" class="panel hide">
+  <div class="wrap">
+    <div class="panel-h">
+      <button class="btn-x" onclick="cerrarCot()">← Seguir agregando</button>
+      <h2></h2>
+    </div>
+    <h2 style="margin:4px 0 2px;font-size:22px">Tu cotización</h2>
+    <p class="sm muted" id="cot-sub" style="margin:0 0 14px"></p>
+    <div id="cot-lineas"></div>
+    <div class="envio" id="envio-cot" style="margin:14px 0 0"></div>
+    <div class="tot" id="cot-tot"></div>
+
+    <h3 style="margin:22px 0 0;font-size:17px">Datos del pedido</h3>
+    <label class="l" for="f-nom">Nombre de quien hace el pedido *</label>
+    <input id="f-nom" class="inp" autocomplete="name" placeholder="Nombre y apellido">
+    <label class="l" for="f-tel">Celular de contacto *</label>
+    <input id="f-tel" class="inp" inputmode="tel" autocomplete="tel" placeholder="300 000 0000">
+    <label class="l" for="f-not">Notas (opcional)</label>
+    <textarea id="f-not" class="inp" placeholder="Horario de entrega, observaciones…"></textarea>
+    <p id="cot-err" class="err"></p>
+
+    <div class="acc">
+      <button id="btn-enviar" class="btn btn-p" onclick="confirmar()">Enviar pedido</button>
+      <div class="acc-2">
+        <button class="btn btn-s" onclick="imprimir()">⬇ Guardar PDF</button>
+        <button class="btn btn-s" style="color:var(--rojo)" onclick="vaciar()">Vaciar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ÉXITO -->
+<section id="v-ok" class="ok hide">
+  <div class="ic"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1f6b2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+  <h1>¡Pedido enviado!</h1>
+  <p class="muted" id="ok-txt"></p>
+  <div class="num" id="ok-num"></div>
+  <p class="sm muted" id="ok-aviso"></p>
+  <button class="btn btn-p" onclick="nuevaCot()">Hacer otra cotización</button>
+  <a class="btn btn-s cap-link" target="_blank" rel="noopener">📚 Productos y capacitación</a>
+</section>
+
+<!-- MODAL genérico -->
+<div id="modal" class="modal hide" onclick="if(event.target===this)cerrarModal()"><div class="modal-c" id="modal-c"></div></div>
+<div id="toast" class="toast hide"></div>
+<div id="print"></div>
+
+<script>
+/* =================================================================
+   PESTAR · Cotiza y pide — interfaz del cliente
+   En Apps Script usa google.script.run. Abierto fuera de Apps Script
+   funciona en MODO DEMO con datos de ejemplo (sirve de boceto).
+   ================================================================= */
+/* ▼▼▼ Pega aquí la URL de tu implementación de Apps Script (termina en /exec) ▼▼▼ */
+var API_URL = '';
+/* ▲▲▲ Solo se usa cuando la página está publicada fuera de Apps Script (Vercel) ▲▲▲ */
+
+var GAS = !!(window.google && google.script && google.script.run);
+var DEMO = !GAS && !API_URL;
+
+var S = { prod:[], map:{}, cliente:null, sedes:[], sede:null, esc:[], cart:{}, q:'', cat:'Todos', link:'', dto:0, envio:0, nuevo:null };
+
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var COP = new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
+function fmt(n){ return COP.format(Math.round(n||0)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+
+function api(fn){
+  var args = Array.prototype.slice.call(arguments,1);
+  return new Promise(function(res,rej){
+    if (GAS) { var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); return r[fn].apply(r,args); }
+    if (DEMO) return setTimeout(function(){ try{ res(DEMO_API[fn].apply(null,args)); }catch(e){ rej(e); } }, 350);
+    fetch(API_URL, { method:'POST', redirect:'follow', credentials:'omit',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, arg:args[0]}) })
+      .then(function(r){ if(!r.ok) throw new Error('Error de conexión ('+r.status+')'); return r.json(); })
+      .then(function(j){ if(j.ok) res(j.data); else rej(new Error(j.error)); })
+      .catch(function(e){ rej(new Error(e.message==='Failed to fetch' ? 'Sin conexión. Revisa tu internet e intenta de nuevo.' : e.message)); });
+  });
+}
+
+function vista(id){
+  ['v-carga','v-login','v-nuevo','v-sede','v-cat','v-cot','v-ok'].forEach(function(v){ $('#'+v).classList.toggle('hide', v!==id && !(id==='v-cot' && v==='v-cat')); });
+  if (id!=='v-cot') window.scrollTo(0,0);
+}
+function toast(t){ var e=$('#toast'); e.textContent=t; e.classList.remove('hide'); clearTimeout(toast._t); toast._t=setTimeout(function(){e.classList.add('hide');},2600); }
+
+/* ---------------- bonificaciones ----------------
+   Se da la bonificación de la escala más alta alcanzada (ej. 12 und -> escala 7 -> +1)
+   y se recomienda subir a la siguiente escala mostrando el costo real por unidad. */
+function bonifDe(q){ var b=0; S.esc.forEach(function(e){ if(e.desde<=q && e.bonif>b) b=e.bonif; }); return b; }
+function siguiente(q){
+  var act=bonifDe(q);
+  for (var i=0;i<S.esc.length;i++){ var e=S.esc[i]; if(e.desde>q && e.bonif>act) return {desde:e.desde, faltan:e.desde-q, bonif:e.bonif}; }
+  return null;
+}
+function costoReal(p,q){ var b=bonifDe(q); return q ? q*p.precio/(q+b) : p.precio; }
+function linea(p,q){ var total=q*p.precio; return {p:p,q:q,bon:bonifDe(q),total:total,conDto:total*(1-S.dto/100)}; }
+function lineas(){ return Object.keys(S.cart).filter(function(c){return S.map[c];}).map(function(c){ return linea(S.map[c],S.cart[c]); }); }
+function totales(){
+  return lineas().reduce(function(a,l){ a.n++; a.und+=l.q; a.bon+=l.bon; a.total+=l.total; a.conDto+=l.conDto; return a; },{n:0,und:0,bon:0,total:0,conDto:0});
+}
+/* Si la cantidad no cae exacta en una escala, recomienda la escala más cercana:
+   subir (más bonificación) o bajar (misma bonificación pagando menos). */
+function recomendacion(p,q){
+  if(!q || !S.esc.length) return '';
+  var prev=null; S.esc.forEach(function(e){ if(e.desde<=q && (!prev || e.desde>prev.desde)) prev=e; });
+  if(prev && prev.desde===q) return '';
+  var s=siguiente(q), ahora=costoReal(p,q);
+  var up = s ? s.faltan : Infinity, down = prev ? q-prev.desde : Infinity;
+  if (up<=down && s){
+    return '<div class="rec">💡 Pide <b>'+s.desde+'</b> ('+s.faltan+' más) y recibes <b>+'+s.bonif+'</b>: cada unidad te queda en <b>'+fmt(costoReal(p,s.desde))+'</b> en vez de '+fmt(ahora)+
+      ' <button data-a="set" data-q="'+s.desde+'">Pedir '+s.desde+'</button></div>';
+  }
+  if (prev){
+    return '<div class="rec">💡 Con <b>'+prev.desde+'</b> ('+down+' menos) recibes la misma bonificación <b>+'+prev.bonif+'</b>: cada unidad te queda en <b>'+fmt(costoReal(p,prev.desde))+'</b> en vez de '+fmt(ahora)+
+      ' <button data-a="set" data-q="'+prev.desde+'">Pedir '+prev.desde+'</button></div>';
+  }
+  return '';
+}
+
+/* ---------------- guardado local de la cotización ---------------- */
+function claveLocal(){ return 'pestar_cot_'+(S.cliente?S.cliente.nit:''); }
+function guardar(){ try{ localStorage.setItem(claveLocal(), JSON.stringify({sede:S.sede&&S.sede.nombre, cart:S.cart, nom:$('#f-nom').value, tel:$('#f-tel').value})); }catch(e){} }
+function recuperar(){
+  try{
+    var d=JSON.parse(localStorage.getItem(claveLocal())||'null'); if(!d) return null;
+    S.cart={}; Object.keys(d.cart||{}).forEach(function(c){ if(S.map[c] && d.cart[c]>0) S.cart[c]=d.cart[c]; });
+    if(d.nom) $('#f-nom').value=d.nom; if(d.tel) $('#f-tel').value=d.tel;
+    return d;
+  }catch(e){ return null; }
+}
+
+/* ---------------- arranque ---------------- */
+function iniciar(){
+  if (DEMO) $('#demo-msg').classList.remove('hide');
+  api('getCatalogo').then(function(r){
+    S.prod=r.productos||[]; S.map={}; S.prod.forEach(function(p){ S.map[p.id]=p; });
+    S.link=r.linkCapacitacion||''; S.dto=Number(r.descuento)||0; S.envio=Number(r.envioGratis)||0;
+    if (r.permitirNuevos) $('#btn-nuevo').classList.remove('hide');
+    $$('.cap-link').forEach(function(a){ if(S.link){ if(a.tagName==='A') a.href=S.link; } else a.classList.add('hide'); });
+    try{ var u=localStorage.getItem('pestar_nit'); if(u) $('#nit').value=u; }catch(e){}
+    vista('v-login');
+  }).catch(function(e){ $('#v-carga').textContent='No se pudo cargar el catálogo: '+(e.message||e); });
+}
+
+function ingresar(){
+  var nit=$('#nit').value.trim(), b=$('#btn-ingresar');
+  $('#login-err').textContent='';
+  if (nit.replace(/\D/g,'').length<5){ $('#login-err').textContent='Escribe el NIT de tu establecimiento.'; return; }
+  b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  api('validarCliente',nit).then(function(r){
+    b.disabled=false; b.textContent='Ingresar';
+    if(!r.ok){ $('#login-err').textContent=r.msg; return; }
+    S.cliente=r.cliente; S.sedes=r.sedes; S.esc=r.escalas||[];
+    try{ localStorage.setItem('pestar_nit',nit); }catch(e){}
+    var d=recuperar();
+    var previa = d && S.sedes.filter(function(s){return s.nombre===d.sede;})[0];
+    if (S.sedes.length===1) elegirSede(0);
+    else if (previa && Object.keys(S.cart).length) { S.sede=previa; abrirCatalogo(); toast('Recuperamos tu cotización anterior'); }
+    else mostrarSedes();
+  }).catch(function(e){ b.disabled=false; b.textContent='Ingresar'; $('#login-err').textContent=e.message||String(e); });
+}
+
+function mostrarSedes(){
+  $('#sede-hola').textContent='Hola, '+S.cliente.nombre;
+  $('#sedes').innerHTML=S.sedes.map(function(s,i){
+    return '<button class="sede" onclick="elegirSede('+i+')"><b>'+esc(s.nombre)+'</b><span class="sm muted">'+esc([s.direccion,s.ciudad].filter(Boolean).join(' · '))+'</span></button>';
+  }).join('');
+  vista('v-sede');
+}
+function elegirSede(i){ S.sede=S.sedes[i]; guardar(); abrirCatalogo(); }
+function cambiarSede(){ if(S.sedes.length>1) mostrarSedes(); }
+function salir(){ S.cliente=null; S.nuevo=null; S.cart={}; vista('v-login'); }
+
+/* ---------------- cliente nuevo (no registrado) ---------------- */
+function abrirNuevo(){ var n=$('#nit').value.trim(); if(n && !$('#n-nit').value) $('#n-nit').value=n; $('#nuevo-err').textContent=''; vista('v-nuevo'); }
+function continuarNuevo(){
+  var d={ nit:$('#n-nit').value.trim(), nombre:$('#n-nom').value.trim(), telefono:$('#n-tel').value.trim(), ciudad:$('#n-ciu').value.trim(), direccion:$('#n-dir').value.trim(), correo:$('#n-cor').value.trim() };
+  var err=$('#nuevo-err'), b=$('#btn-nuevo-ok'); err.textContent='';
+  if (d.nit.replace(/\D/g,'').length<5) return err.textContent='Escribe un NIT o cédula válido.';
+  if (d.nombre.length<3) return err.textContent='Escribe el nombre o razón social del negocio.';
+  if (d.telefono.replace(/\D/g,'').length<7) return err.textContent='Escribe un teléfono de contacto válido.';
+  if (d.ciudad.length<3) return err.textContent='Escribe la ciudad o municipio.';
+  if (d.direccion.length<5) return err.textContent='Escribe la dirección de entrega.';
+  b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  api('iniciarNuevo',d).then(function(r){
+    b.disabled=false; b.textContent='Continuar';
+    if(!r.ok){ err.textContent=r.msg; if(r.registrado){ $('#nit').value=d.nit; } return; }
+    S.nuevo=d; S.cliente=r.cliente; S.sedes=r.sedes; S.esc=r.escalas||[]; S.sede=r.sedes[0];
+    recuperar(); if(!$('#f-tel').value) $('#f-tel').value=d.telefono; guardar(); abrirCatalogo();
+  }).catch(function(e){ b.disabled=false; b.textContent='Continuar'; err.textContent=e.message||String(e); });
+}
+
+/* ---------------- envío sin costo ---------------- */
+function pintarEnvio(el,t){
+  if(!S.envio){ el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  var ok=t.total>=S.envio, pct=Math.min(100,Math.round(t.total/S.envio*100));
+  el.classList.toggle('gratis',ok);
+  el.innerHTML = ok ? '✅ ¡Tu pedido no tiene costo de envío!'
+    : '🚚 Te faltan <b>'+fmt(S.envio-t.total)+'</b> para envío sin costo <span class="muted">(mínimo '+fmt(S.envio)+')</span><div class="bar"><i style="width:'+pct+'%"></i></div>';
+}
+
+/* ---------------- catálogo ---------------- */
+function abrirCatalogo(){
+  $('#cli-nom').textContent=S.cliente.nombre;
+  $('#cli-sede').innerHTML='📍 '+esc(S.sede.nombre)+(S.sedes.length>1?' · cambiar':'')+(S.nuevo?'<span class="tagn">Cliente nuevo</span>':'');
+  renderChips(); renderLista(); renderBarra();
+  vista('v-cat');
+}
+function renderChips(){
+  $('#chips').innerHTML=['Todos','En mi cotización'].map(function(c){ return '<button class="chip'+(c===S.cat?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
+}
+function visibles(){
+  var q=norm(S.q);
+  return S.prod.filter(function(p){
+    if (S.cat==='En mi cotización' && !S.cart[p.id]) return false;
+    return !q || norm(p.nombre).indexOf(q)>=0;
+  });
+}
+function bonHTML(p,q){
+  if (!S.esc.length) return '';
+  var b=bonifDe(q), s=siguiente(q), h='';
+  if (b) h+='<span class="b-on">🎁 +'+b+' de bonificación</span>';
+  if (q>0 && s) h+='<span class="b-nx">Pide '+s.desde+' y recibes +'+s.bonif+'</span>';
+  else if (!q) h+='<span class="b-nx">Desde '+S.esc[0].desde+' und: +'+S.esc[0].bonif+' gratis</span>';
+  return h;
+}
+function cardHTML(p){
+  var q=S.cart[p.id]||0;
+  return '<div class="card'+(q?' sel':'')+'" data-cod="'+esc(p.id)+'">'+
+    '<div class="info"><div class="nom">'+esc(p.nombre)+'</div>'+
+    '<div class="precio">'+fmt(p.precio)+' <span>c/u</span></div>'+
+    '<div class="bon">'+bonHTML(p,q)+'</div></div>'+
+    '<div class="qty"><button data-a="-1" aria-label="Quitar uno">−</button>'+
+    '<input class="q" inputmode="numeric" value="'+(q||'')+'" placeholder="0" aria-label="Cantidad">'+
+    '<button data-a="1" aria-label="Agregar uno">+</button></div></div>';
+}
+function renderLista(){
+  var v=visibles();
+  $('#conteo').textContent=v.length+' producto'+(v.length===1?'':'s');
+  $('#lista').innerHTML = v.length ? v.map(cardHTML).join('') :
+    '<div class="vacio">'+(S.cat==='En mi cotización'?'Aún no has agregado productos.':'No hay productos que coincidan.')+'</div>';
+}
+function actualizarCard(cod, desdeInput){
+  var el=$('#lista').querySelector('[data-cod="'+CSS.escape(cod)+'"]'); if(!el) return;
+  var p=S.map[cod], q=S.cart[cod]||0;
+  el.classList.toggle('sel', q>0);
+  el.querySelector('.bon').innerHTML=bonHTML(p,q);
+  if(!desdeInput) el.querySelector('input.q').value=q||'';
+}
+function setQ(cod,q,desdeInput){
+  q=Math.max(0,Math.min(99999,parseInt(q,10)||0));
+  if(q) S.cart[cod]=q; else delete S.cart[cod];
+  guardar(); actualizarCard(cod,desdeInput); renderBarra();
+  if(!$('#v-cot').classList.contains('hide')) renderCot();
+}
+function renderBarra(){
+  var t=totales();
+  $('#barra').classList.toggle('hide', !t.n);
+  $('#barra-1').textContent=fmt(t.total);
+  $('#barra-2').textContent=t.n+' producto'+(t.n===1?'':'s')+' · '+t.und+' und'+(t.bon?' + '+t.bon+' bonif.':'');
+  pintarEnvio($('#envio-barra'),t);
+}
+
+/* ---------------- cotización ---------------- */
+function abrirCot(){ renderCot(); vista('v-cot'); $('#v-cot').scrollTop=0; }
+function cerrarCot(){ $('#v-cot').classList.add('hide'); renderLista(); }
+function renderCot(){
+  var ls=lineas(), t=totales();
+  if(!ls.length){ cerrarCot(); return; }
+  $('#cot-sub').textContent=S.cliente.nombre+' · '+S.sede.nombre;
+  $('#cot-lineas').innerHTML=ls.map(function(l){
+    return '<div class="lin" data-cod="'+esc(l.p.id)+'">'+
+      '<div class="nom">'+esc(l.p.nombre)+'</div>'+
+      '<div class="grid">'+
+        '<div><span>Cantidad</span><b>'+l.q+'</b></div>'+
+        '<div><span>Bonificación</span><b style="color:var(--oro)">'+(l.bon?'+'+l.bon:'—')+'</b></div>'+
+        '<div><span>Precio und</span><b>'+fmt(l.p.precio)+'</b></div>'+
+        '<div><span>Total und</span><b>'+(l.q+l.bon)+'</b></div>'+
+        '<div><span>Precio total</span><b>'+fmt(l.total)+'</b></div>'+
+        '<div class="d"><span>Con '+S.dto+'% dto</span><b>'+fmt(l.conDto)+'</b></div>'+
+      '</div>'+
+      recomendacion(l.p,l.q)+
+      '<div class="lin-b"><div class="qty"><button data-a="-1">−</button><input class="q" inputmode="numeric" value="'+l.q+'"><button data-a="1">+</button></div>'+
+      '<button class="quitar" data-a="0">Quitar</button></div></div>';
+  }).join('');
+  pintarTotales(t);
+}
+function pintarTotales(t){
+  pintarEnvio($('#envio-cot'),t);
+  $('#cot-tot').innerHTML=
+    '<div><span>Unidades</span><span>'+t.und+'</span></div>'+
+    '<div class="o"><span>🎁 Bonificación</span><span>+'+t.bon+'</span></div>'+
+    '<div><span>Total unidades a recibir</span><span>'+(t.und+t.bon)+'</span></div>'+
+    '<div class="g"><span>Precio total</span><span>'+fmt(t.total)+'</span></div>'+
+    (S.dto?'<div><span>Descuento '+S.dto+'% al pagar</span><span>−'+fmt(t.total-t.conDto)+'</span></div>'+
+    '<div class="d"><span>Total con descuento</span><span>'+fmt(t.conDto)+'</span></div>'+
+    '<p class="sm muted" style="margin:6px 0 0">El '+S.dto+'% se aplica al momento del pago.</p>':'');
+}
+function vaciar(){
+  abrirModal('<h3>¿Vaciar la cotización?</h3><p class="muted">Se quitarán todos los productos.</p>'+
+    '<div class="acc-2" style="margin-top:18px"><button class="btn btn-s" onclick="cerrarModal()">Cancelar</button>'+
+    '<button class="btn btn-p" style="background:var(--rojo)" onclick="S.cart={};guardar();cerrarModal();cerrarCot();renderBarra();">Vaciar</button></div>');
+}
+
+/* ---------------- enviar pedido ---------------- */
+function confirmar(){
+  var nom=$('#f-nom').value.trim(), tel=$('#f-tel').value.trim();
+  $('#cot-err').textContent='';
+  if (nom.length<3){ $('#cot-err').textContent='Escribe el nombre de quien hace el pedido.'; $('#f-nom').focus(); return; }
+  if (tel.replace(/\D/g,'').length<7){ $('#cot-err').textContent='Escribe un celular de contacto válido.'; $('#f-tel').focus(); return; }
+  guardar();
+  var t=totales();
+  abrirModal('<h3>¿Enviar este pedido?</h3>'+
+    '<p class="muted" style="margin:0 0 12px">'+esc(S.cliente.nombre)+' · Sede <b>'+esc(S.sede.nombre)+'</b></p>'+
+    '<div class="tot" style="margin:0"><div><span>Productos</span><span>'+t.n+'</span></div>'+
+    '<div><span>Unidades</span><span>'+t.und+' <span class="o">+'+t.bon+'</span></span></div>'+
+    '<div class="g"><span>Precio total</span><span>'+fmt(t.total)+'</span></div>'+
+    (S.dto?'<div class="d"><span>Con '+S.dto+'% dto</span><span>'+fmt(t.conDto)+'</span></div>':'')+'</div>'+
+    '<div class="acc-2" style="margin-top:18px"><button class="btn btn-s" onclick="cerrarModal()">Revisar</button>'+
+    '<button class="btn btn-p" id="btn-si" onclick="enviar()">Sí, enviar</button></div>');
+}
+function enviar(){
+  var b=$('#btn-si'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  var payload={ nit:S.cliente.nit, sede:S.sede.nombre, solicitante:$('#f-nom').value.trim(), telefono:$('#f-tel').value.trim(), notas:$('#f-not').value.trim(), nuevo:S.nuevo,
+    items:lineas().map(function(l){ return {id:l.p.id, nombre:l.p.nombre, cant:l.q}; }) };
+  api('enviarPedido',payload).then(function(r){
+    cerrarModal();
+    $('#ok-num').textContent=r.numero;
+    $('#ok-txt').textContent= S.nuevo
+      ? 'Recibimos tu pedido. Tu asesor PESTAR te contactará para completar tu registro y confirmar la entrega.'
+      : 'Recibimos tu pedido para la sede '+S.sede.nombre+'. Tu asesor PESTAR te contactará para confirmar la entrega.';
+    $('#ok-aviso').textContent=(r.noDisponibles&&r.noDisponibles.length)?'No incluimos (ya no disponibles): '+r.noDisponibles.join(', ')+'.':'';
+    S.cart={}; $('#f-not').value=''; guardar(); renderBarra();
+    vista('v-ok');
+  }).catch(function(e){
+    cerrarModal(); $('#cot-err').textContent='No se pudo enviar: '+(e.message||e);
+  });
+}
+function nuevaCot(){ S.cat='Todos'; S.q=''; $('#q').value=''; abrirCatalogo(); }
+
+/* ---------------- escalas ---------------- */
+function verEscalas(){
+  var h='<h3>🎁 Escalas de bonificación</h3><p class="muted sm" style="margin:0">Por cada producto. Si pides una cantidad intermedia recibes la bonificación de la escala anterior; pedir justo en la escala te sale más económico.</p>';
+  h+= S.esc.length ? '<table class="esc"><tr><th>Compras</th><th>Recibes gratis</th></tr>'+
+    S.esc.map(function(e){ return '<tr><td>'+e.desde+(e.grupo!=='GENERAL'?'<span class="tag">Especial para ti</span>':'')+'</td><td class="o">+'+e.bonif+'</td></tr>'; }).join('')+'</table>'
+    : '<p>No hay escalas activas en este momento.</p>';
+  h+='<button class="btn btn-p" onclick="cerrarModal()">Entendido</button>';
+  abrirModal(h);
+}
+function abrirModal(h){ $('#modal-c').innerHTML=h; $('#modal').classList.remove('hide'); }
+function cerrarModal(){ $('#modal').classList.add('hide'); }
+
+/* ---------------- PDF de la cotización ---------------- */
+function imprimir(){
+  var ls=lineas(), t=totales(), f=new Date().toLocaleDateString('es-CO');
+  $('#print').innerHTML='<h1>PESTAR · Cotización</h1><p>'+esc(S.cliente.nombre)+' · NIT '+esc(S.cliente.nit)+'<br>Sede: '+esc(S.sede.nombre)+' · Fecha: '+f+'</p>'+
+    '<table><tr><th>PRODUCTO</th><th class="r">CANT.</th><th class="r">BONIF.</th><th class="r">PRECIO UND</th><th class="r">PRECIO TOTAL</th><th class="r">CON '+S.dto+'% DTO</th></tr>'+
+    ls.map(function(l){ return '<tr><td>'+esc(l.p.nombre)+'</td><td class="r">'+l.q+'</td><td class="r">'+(l.bon?'+'+l.bon:'—')+'</td><td class="r">'+fmt(l.p.precio)+'</td><td class="r">'+fmt(l.total)+'</td><td class="r d">'+fmt(l.conDto)+'</td></tr>'; }).join('')+
+    '<tr><td><b>TOTAL</b></td><td class="r"><b>'+t.und+'</b></td><td class="r"><b>+'+t.bon+'</b></td><td></td><td class="r"><b>'+fmt(t.total)+'</b></td><td class="r d">'+fmt(t.conDto)+'</td></tr></table>'+
+    '<p style="font-size:11px;color:#555;margin-top:16px">El '+S.dto+'% de descuento se aplica al momento del pago. Cotización informativa: precios y disponibilidad sujetos a confirmación al momento del pedido.</p>';
+  window.print();
+}
+
+/* ---------------- eventos ---------------- */
+document.addEventListener('DOMContentLoaded', function(){
+  $('#btn-ingresar').onclick=ingresar;
+  $('#nit').addEventListener('keydown',function(e){ if(e.key==='Enter') ingresar(); });
+  $('#q').addEventListener('input',function(e){ S.q=e.target.value; renderLista(); });
+  $('#chips').addEventListener('click',function(e){ var c=e.target.closest('.chip'); if(!c) return; S.cat=c.dataset.c; renderChips(); renderLista(); });
+  ['#lista','#cot-lineas'].forEach(function(sel){
+    var box=$(sel);
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-a]'); if(!b) return;
+      var cod=b.closest('[data-cod]').dataset.cod;
+      if (b.dataset.a==='set') return setQ(cod, b.dataset.q);
+      var a=parseInt(b.dataset.a,10);
+      setQ(cod, a===0 ? 0 : (S.cart[cod]||0)+a);
+    });
+    box.addEventListener('input',function(e){
+      if(!e.target.matches('input.q')) return;
+      e.target.value=e.target.value.replace(/\D/g,'');
+      if(sel==='#lista') setQ(e.target.closest('[data-cod]').dataset.cod,e.target.value,true);
+    });
+    box.addEventListener('change',function(e){ if(e.target.matches('input.q') && sel==='#cot-lineas') setQ(e.target.closest('[data-cod]').dataset.cod, e.target.value); });
+  });
+  ['#f-nom','#f-tel'].forEach(function(s){ $(s).addEventListener('change',guardar); });
+  window.addEventListener('scroll',function(){ $('#top').classList.toggle('sombra', window.scrollY>4); });
+  iniciar();
+});
+
+/* =================== DATOS DE DEMOSTRACIÓN (solo boceto) =================== */
+var DEMO_API = (function(){
+  var prod=[
+    ['TEC','T-101','ECTOVERMYN® 3.5% x 500 mL',98000],
+    ['TEC','T-102','MIOCAN T x 50 mL',42000],
+    ['TEC','T-103','HIZOL-T x 120 mL',18500],
+    ['TEC','T-104','MODISAN x 250 mL',36000],
+    ['TEC','T-105','COMBEPLEX x 100 mL',27500],
+    ['COA','C-201','HIERDEX-B12 x 100 mL',31000],
+    ['COA','C-202','MELOXICAM® x 50 mL',39500],
+    ['QUA','Q-301','HEPA-TAB x 30 tab',45900],
+    ['COM','M-401','FLYBUSTER x 20 g',12900],
+    ['COM','M-402','ECOGEL x 35 g',24500]
+  ].map(function(r){ return {id:r[0]+'|'+r[1],codLab:r[0],codigo:r[1],nombre:r[2],precio:r[3]}; });
+  var gen=[]; var n,k;
+  for(n=1;n<=14;n++) gen.push({desde:7*n,bonif:n,grupo:'GENERAL'});
+  gen.push({desde:100,bonif:16,grupo:'GENERAL'});
+  for(k=1;k<=14;k++) gen.push({desde:100+7*k,bonif:16+k,grupo:'GENERAL'});
+  gen.push({desde:200,bonif:36,grupo:'GENERAL'});
+  var esp=gen.concat([{desde:500,bonif:90,grupo:'ESPECIAL'},{desde:1000,bonif:200,grupo:'ESPECIAL'}]);
+  var cli={
+    '900123456':{ok:true,cliente:{nit:'900123456-7',nombre:'Agroveterinaria El Establo'},sedes:[{nombre:'Principal',direccion:'Calle 12 # 8-40',ciudad:'Chía'}],escalas:gen},
+    '800555111':{ok:true,cliente:{nit:'800555111-2',nombre:'Distribuidora Superagro'},sedes:[{nombre:'Bodega Norte',direccion:'Km 2 vía Cajicá',ciudad:'Cajicá'},{nombre:'Punto Centro',direccion:'Carrera 10 # 5-20',ciudad:'Zipaquirá'}],escalas:esp}
+  };
+  var c=0;
+  return {
+    getCatalogo:function(){ return {productos:prod, descuento:3, envioGratis:1500000, permitirNuevos:true, linkCapacitacion:'https://pestar-app.vercel.app'}; },
+    iniciarNuevo:function(d){ var b=String(d.nit).split('-')[0].replace(/\D/g,''); if(cli[b]) return {ok:false,registrado:true,msg:'Ese NIT ya está registrado. Ingresa con él en la pantalla anterior.'};
+      return {ok:true,cliente:{nit:d.nit,nombre:d.nombre.toUpperCase(),nuevo:true},sedes:[{nombre:'Principal',direccion:d.direccion,ciudad:d.ciudad}],escalas:gen}; },
+    validarCliente:function(nit){ var b=String(nit).split('-')[0].replace(/\D/g,''); return cli[b]||{ok:false,msg:'No encontramos ese NIT. Comunícate con tu asesor PESTAR.'}; },
+    enviarPedido:function(p){ c++; return {ok:true,numero:'PED-'+('000'+c).slice(-4),noDisponibles:[]}; }
+  };
+})();
+</script>
+</body>
+</html>
